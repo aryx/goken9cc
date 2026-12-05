@@ -15,6 +15,7 @@ jobs:
     # stage's 'wineboot --init' fails with "wine: socket : Function not
     # implemented"; it last passed on ubuntu-24.04 (Sep 2026).
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -30,7 +31,11 @@ jobs:
       - run: docker build -f Dockerfile --tag goken9cc-principia --target principia .
 
   build-golang:
-    runs-on: ubuntu-latest
+    # Pinned too: on ubuntu-26.04, GO/all.bash hangs in the pkg/net tests
+    # (networking again, like the wine socket failure above; the job used to be
+    # cancelled after 6h); it last passed on ubuntu-24.04 (Sep 2026).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       # alt: make build-gosrc
@@ -38,6 +43,7 @@ jobs:
 
   build-alpine:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: docker build -f Dockerfile.alpine .
