@@ -71,8 +71,8 @@ test_macos_arm64:V: helloprintf_macos_arm64.exe regress7c_macos_arm64.exe
 # linkers/6l/span.c; see docs/notes_macos.txt. Runs natively on Intel Macs.
 # These use raw Darwin syscalls, which darling can't run (it only
 # translates libSystem calls, see .github/workflows/darling.yml), so they
-# need a real Intel Mac (or Rosetta); nix.yml's macos-latest CI leg is
-# arm64 and only runs test_macos_arm64.
+# need a real Intel Mac or Rosetta 2; nix.yml's macos-latest CI leg runs
+# them through Rosetta (mk test_macos_amd64).
 helloprintf_macos_amd64.exe: helloprintf.c
    6c -z -Damd64 -c test.c
    6c -z -Damd64 -c print_nofloat_no64.c

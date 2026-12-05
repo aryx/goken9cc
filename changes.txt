@@ -18,6 +18,11 @@
   mk test_macos natively on the macOS (arm64) runner; fixed along the
   way: PATH order (bison's yacc shadowing goken's), nix gcc crashing
   on macOS, and ki/qi qsort comparators rejected by Apple clang
+- also run mk test_macos_amd64 on that arm64 macOS runner through
+  Rosetta 2, so the amd64 raw-syscall binaries (mini, mini2, hello_libc,
+  compcert) that darling can't run are tested too; needed tests/c
+  mkfiles to remove their lib*.a before 'ar rc' (archives were mixing
+  arm64 and amd64 objects when both archs' tests ran in the same tree)
 
 * 0.4 (Q3 2026) ([58][alc] synced/fixed with principia, 6l/7l macOS Mach-O, 6l/8l windows PE, start kenccs unification, import alpha/sparc/powerpc/m68k, wasm ea/ec/el, multiplatform libc, bootstrapped)
 

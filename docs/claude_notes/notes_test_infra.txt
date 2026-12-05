@@ -131,6 +131,19 @@ runtime bug needed catching (not preemptively):
     shell.nix takes gcc only on Linux; and Apple clang turns
     incompatible-function-pointer-types into an error (reproducible on
     Linux with `./configure --clang`, a faster loop than CI).
+    The same leg then runs `mk test_macos_amd64` too: the arm64 runner
+    executes the x86_64 Mach-O test binaries through Rosetta 2 (already
+    preinstalled on GitHub's macos-latest image; the step only installs
+    it if `arch -x86_64 /usr/bin/true` fails). This is the only CI
+    coverage for the amd64 raw-Darwin-syscall binaries (tests/s/hello_arch,
+    tests/c/mini, mini2, the hello_libc suite against goken's darwin/amd64
+    libc.a, compcert bench), which darling can't run. Verified Dec 2026,
+    all passing. Gotcha found bringing it up: running both archs' tests
+    in one tree (no `mk clean` between, unlike the Linux `test:` loops)
+    made `iar rc libmini.a ...` update the arm64 archive in place, mixing
+    .7 and .6 members ("ar: inconsistent object file", then "undefined:
+    xwrite"); tests/c/*/mkfile now `rm -f` the lib*.a first -- same bug
+    class as lib_core/libc's local libc.a between `mk install` runs.
   - **wasm:** Node's own WASI implementation, via scripts/wasm-runner
     (the wasm counterpart of scripts/qemu-runner) -- no CPU emulation
     needed since wasm's whole point is host-portable bytecode, but
