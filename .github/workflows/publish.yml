@@ -1,0 +1,57 @@
+# Publish the padator/goken image to Docker Hub, for both amd64 and arm64.
+# This image is used by principia-softwarica's Dockerfile (FROM padator/goken),
+# so a stale padator/goken:latest breaks principia's CI (e.g., an old lex
+# segfaulting on typesetting/pic/picl.lx).
+#
+# This is the CI equivalent of 'make build-docker' on each architecture
+# followed by 'make push-docker'; no need anymore for an x86_64 machine.
+#
+# Requires the DOCKERHUB_TOKEN repository secret: a Docker Hub access token
+# for the padator account (https://hub.docker.com/settings/security).
+
+name: publish
+
+# Run manually from the Actions tab on GitHub ("Run workflow" button).
+on:
+  workflow_dispatch: null
+
+# don't let two publishes race on the :latest manifest
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  # tags padator/goken:x86_64 and padator/goken:aarch64 (uname -m names,
+  # like in the Makefile)
+  push-arch:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      # the test stage builds on top of the build stage, so this also
+      # builds what we push; we just don't want to publish a broken goken
+      - run: docker build -f Dockerfile --build-arg NPROC=$(nproc) --target test .
+      - run: docker build -f Dockerfile --build-arg NPROC=$(nproc) --target build --tag padator/goken:${{ matrix.arch }} .
+      - uses: docker/login-action@v3
+        with:
+          username: padator
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - run: docker push padator/goken:${{ matrix.arch }}
+
+  # padator/goken:latest = multi-platform manifest over the two images above
+  push-latest:
+    needs: push-arch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          username: padator
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - run: docker buildx imagetools create --tag padator/goken:latest padator/goken:x86_64 padator/goken:aarch64
