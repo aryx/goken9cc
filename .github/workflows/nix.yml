@@ -55,6 +55,5 @@ jobs:
 #            cd GO/
 #            ./all.bash
 #            cd ..
-#            # prepend, like the Dockerfile: bin/yacc must win over bison
-            export PATH=`pwd`/bin:$PATH
+#            export PATH=$PATH:`pwd`/bin
 #            make hellogotest
