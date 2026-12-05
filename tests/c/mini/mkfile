@@ -17,6 +17,7 @@ helloc.exe: helloc.c
    $AS -D$objtype -c start_$objtype.s
    $AS -D$objtype -c xwrite_$objtype.s
    $AS -D$objtype -c xexit_$objtype.s
+   rm -f libmini.a
    $AR rc libmini.a start_$objtype.$O xwrite_$objtype.$O xexit_$objtype.$O
    $LD -L. -o $target -E _start helloc.$O
 
@@ -43,6 +44,7 @@ helloc_macos_arm64.exe: helloc.c
    7a -Darm64 -c start_arm64.s
    7a -Darm64 -c xwrite_macos_arm64.s
    7a -Darm64 -c xexit_macos_arm64.s
+   rm -f libmini.a
    iar rc libmini.a start_arm64.7 xwrite_macos_arm64.7 xexit_macos_arm64.7
    7l -H6 -L. -o $target -E _start helloc.7
    if(~ `{uname} Darwin) codesign -s - -f $target
@@ -79,6 +81,7 @@ helloc_macos_amd64.exe: helloc.c
    6a -Damd64 -c start_amd64.s
    6a -Damd64 -c xwrite_macos_amd64.s
    6a -Damd64 -c xexit_macos_amd64.s
+   rm -f libmini.a
    iar rc libmini.a start_amd64.6 xwrite_macos_amd64.6 xexit_macos_amd64.6
    6l -s -H6 -L. -o $target -E _start helloc.6
    if(~ `{uname} Darwin) codesign -s - -f $target
@@ -99,6 +102,7 @@ helloc_windows_amd64.exe: helloc.c
    6a -Damd64 -c start_amd64.s
    6a -Damd64 -c xwrite_windows_amd64.s
    6a -Damd64 -c xexit_windows_amd64.s
+   rm -f libmini.a
    iar rc libmini.a start_amd64.6 xwrite_windows_amd64.6 xexit_windows_amd64.6
    6l -s -H 10 -L. -o $target -E _start helloc.6
 

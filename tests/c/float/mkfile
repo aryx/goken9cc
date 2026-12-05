@@ -19,6 +19,7 @@ helloprintf.exe: helloprintf.c
    $CC $CPP_FLAGS -c float.c
    $CC $CPP_FLAGS -c helloprintf.c
    $AS $CPP_FLAGS -c linux_$objtype.s
+   rm -f libprint.a
    $AR rc libprint.a linux_$objtype.$O print*.$O float*.$O vlrt.$O
    $LD -L. -o $target -E _main helloprintf.$O
 
@@ -57,6 +58,7 @@ helloprintf_macos_arm64.exe: helloprintf.c
    7c -Darm64 -c float.c
    7c -Darm64 -c helloprintf.c
    7a -Darm64 -c macos_arm64.s
+   rm -f libprint.a
    iar rc libprint.a macos_arm64.7 print*.7 float*.7 vlrt.7
    7l -H6 -L. -o $target -E _main helloprintf.7
    if(~ `{uname} Darwin) codesign -s - -f $target
