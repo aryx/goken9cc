@@ -50,6 +50,18 @@ jobs:
             . ./env.sh
             mk test_macos
           '
+      # The amd64 macOS tests too, via Rosetta 2 on the arm64 runner: the
+      # only CI coverage for the amd64 binaries using raw Darwin syscalls
+      # (darling.yml can only run the libSystem-calling ones).
+      - name: Test on macOS amd64 (Rosetta)
+        if: runner.os == 'macOS'
+        run: |
+          arch -x86_64 /usr/bin/true 2>/dev/null || \
+            sudo softwareupdate --install-rosetta --agree-to-license
+          nix-shell --run '
+            . ./env.sh
+            mk test_macos_amd64
+          '
 
 #old:
 #            cd GO/
