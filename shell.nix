@@ -14,7 +14,12 @@ let
 pkgs.mkShell {
   packages = with pkgs; [
     # usually installed by default but does not hurt to add
-    gcc binutils gnumake bash bison
+    gnumake bash bison
+  ] ++ lib.optionals stdenv.isLinux [
+    # Linux only: nixos-24.05's gcc 13.2 aborts on recent macOS (dyld:
+    # "duplicate LC_RPATH"); on macOS use the stdenv's clang (or Apple's)
+    gcc binutils
+  ] ++ [
     # alt: byacc instead of bison
     # old: 'glibc' but then does not work on macOS?
     
