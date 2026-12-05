@@ -13,7 +13,8 @@ See https://www.youtube.com/watch?v=E3iUpyqKvgk for a presentation of the projec
 
 ## News
 
-- **Q3 2026** &mdash; v0.4 (in progress): a big unification release.
+- **Q4 2026** &mdash; v0.5 (in progress): new GitHub workflow to publish the padator/goken Docker images (x86_64 and aarch64) to Docker Hub.
+- **Q3 2026** &mdash; v0.4: a big unification release.
   - imported the arm and x86 toolchains (5a/5c/5l, 8a/8c/8l) from the Principia Softwarica project and fixed the many mismatches against the older kencc-derived variants (kept side by side as 5ak/8ak, etc.)
   - fix native macOS (Mach-O) output for amd64 and arm64 (6l/7l)
   - fix native Windows (PE) output for amd64 and x86 (6l/8l)
@@ -26,6 +27,7 @@ See https://www.youtube.com/watch?v=E3iUpyqKvgk for a presentation of the projec
   - bootstrapped: you can compile goken using goken on arm64 (7a/7c/7l)
   - imported and brought up to date the alpha, powerpc, sparc, and m68k
     toolchains from Plan 9 4th edition supporting now ELF and Linux
+  - `-S` output of the compilers can now be fed back to the assemblers
 - **Q2 2026** &mdash; v0.3: presented goken9cc at IWP9, the International Workshop on Plan 9.
 - **Q1 2026** &mdash; v0.2: added Plan 9 `pcc` to compile legacy Unix programs (called APE in Plan 9); started using AddressSanitizer (configure -asan) to catch memory bugs in the toolchain itself; wrote up the project for an IWP9 paper submission.
 - **Q4 2025** &mdash; v0.1: first working release &mdash; a Plan 9-style toolchain (compilers, assemblers, linkers for arm, x86, mips, and early riscv, plus an arm/mips emulator and the acid debugger) able to cross compile Principia Softwarica's own `pc`/`pi` operating system targets from Linux and macOS.
