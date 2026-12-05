@@ -53,7 +53,11 @@ Cheap: user-mode emulation, no full VM boot
   - Windows: wine. Mature PE/Win32 translation layer; well-trodden.
   - macOS: darling. A similar idea to wine but for Mach-O/macOS
     syscalls -- "best-effort, expect gaps" rather than wine's
-    maturity. Still usable for smoke-testing.
+    maturity. Still usable for smoke-testing. Verified Dec 2026 in CI
+    (.github/workflows/darling.yml): runs goken's -H6 amd64 binaries
+    that call libSystem, but not raw Darwin syscalls, and only on an
+    x86_64 Linux host -- so real macOS runners (nix.yml) stay the
+    main macOS test path. See notes_exec_macho.txt.
   - Plan 9: the in-tree 5i/vi emulators (see notes_abi_plan9.txt) --
     not a generic translation layer, but goken already ships its own,
     so this is effectively free.

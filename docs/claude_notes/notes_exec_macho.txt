@@ -267,14 +267,34 @@ Two intentional simplifications:
   widening INITTEXT / the text placement code in 6l -- same shape as
   the arm64 change in ba7132b7e (mirroring 9front 869a08f08).
 
-Verifying an amd64 build on a Linux host:
+Verifying an amd64 build on a Linux host (x86_64 only: darling has no
+arm64-host support; CI does exactly this in .github/workflows/darling.yml):
 
-    (cd tests/s/mini && mk hello_macos_libc_amd64.exe hello_macos_amd64.exe)
+    (cd tests/s/hello_arch && mk hello_macos_libc_amd64.exe hello_macos_amd64.exe)
     file hello_macos_libc_amd64.exe   # expect: NOUNDEFS|DYLDLINK|TWOLEVEL|PIE
-    darling shell ./hello_macos_libc_amd64.exe   # prints "Hello, world"
+    darling shell true                # once: create/boot the ~/.darling prefix
+    darling shell /Volumes/SystemRoot$PWD/hello_macos_libc_amd64.exe
+                                      # prints "Hello, world"
 
     # raw-syscall variant: real macOS runs it, darling does not
     # (translates libSystem calls, not raw amd64 syscalls).
+
+`darling shell <path>` resolves <path> inside the darling prefix, not on
+the host, hence the /Volumes/SystemRoot prefix (where the host root is
+mounted) instead of a relative ./foo.exe. Run the `darling shell true`
+step first: the prefix's first-time setup would otherwise share stdout
+with the program being cmp'ed (same reason as wineboot for wine).
+Verified Dec 2026 with Darling v0.1.20260608 (its release ships prebuilt
+Ubuntu 24.04 debs in debs_<date>.zip; no separate kernel module needed),
+on GitHub's ubuntu-24.04 x86_64 runner. It runs on the runner itself,
+not in Docker: darling mounts an overlayfs prefix in a user namespace,
+which would need a --privileged container, and Ubuntu 24.04's AppArmor
+must allow unprivileged user namespaces
+(sysctl kernel.apparmor_restrict_unprivileged_userns=0). Exit status
+and stdout pass through `darling shell` cleanly (failing raw-syscall
+run -> nonzero exit). For the raw-syscall binaries and for arm64, use
+nix.yml's macos-latest leg (real macOS, `mk test_macos`) instead; see
+notes_test_infra.txt.
 
 6c-compiled code still used absolute addresses (found via tests/c/mini)
 ------------------------------------------------------------------------
