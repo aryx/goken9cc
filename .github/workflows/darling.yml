@@ -1,0 +1,73 @@
+# Experimental: run goken's macOS amd64 (Mach-O, 6l -H6) test binaries
+# from Linux under Darling (https://github.com/darlinghq/darling), the
+# macOS counterpart of wine for the Windows (PE) binaries.
+#
+# Kept as a separate workflow (not in the Dockerfile test stage like wine):
+# - Darling only runs on x86_64 Linux hosts (no arm64 host support),
+# - it mounts an overlayfs prefix inside a user namespace, which would need
+#   a --privileged container, so it runs directly on the runner instead,
+# - it only translates calls into libSystem, not raw Darwin syscalls,
+#   so only hello_macos_libc_amd64.exe is expected to work; the
+#   raw-syscall hello_macos_amd64.exe is run but allowed to fail.
+# See docs/claude_notes/notes_exec_macho.txt and notes_test_infra.txt.
+
+name: darling
+
+on:
+  workflow_dispatch: null
+  push:
+    branches: [ master ]
+
+jobs:
+  test-macos-amd64-via-darling:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      DARLING_VERSION: "20260608"
+    steps:
+      - uses: actions/checkout@v4
+
+      # Build goken with the regular Dockerfile build stage, then build
+      # the macOS amd64 hello binaries inside it and copy them out.
+      - run: docker build -f Dockerfile --tag goken9cc --target build .
+      - name: build macOS amd64 test binaries
+        run: |
+          mkdir -p out
+          docker run --rm -v "$PWD/out:/out" goken9cc sh -c '
+            cd tests/s/hello_arch &&
+            mk hello_macos_amd64.exe hello_macos_libc_amd64.exe &&
+            cp hello_macos_amd64.exe hello_macos_libc_amd64.exe hello.expected.txt /out/'
+          file out/*.exe
+
+      - name: install Darling
+        run: |
+          curl -fsSL -o debs.zip \
+            "https://github.com/darlinghq/darling/releases/download/v0.1.${DARLING_VERSION}/debs_${DARLING_VERSION}.zip"
+          mkdir debs && unzip -q debs.zip -d debs
+          find debs -name '*.deb' -print
+          sudo apt-get update
+          sudo apt-get install -y $(find "$PWD/debs" -name '*.deb')
+          # Ubuntu 24.04's AppArmor restricts unprivileged user namespaces,
+          # which Darling needs for its prefix.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      # First invocation creates and boots the prefix (~/.darling); do it
+      # here so its setup output doesn't mix with the tested program's
+      # stdout (same reason as wineboot in the Dockerfile).
+      - name: initialize Darling prefix
+        run: darling shell true
+
+      # The host filesystem is visible inside the prefix under
+      # /Volumes/SystemRoot.
+      - name: run hello_macos_libc_amd64.exe (libSystem _write)
+        run: |
+          darling shell "/Volumes/SystemRoot$PWD/out/hello_macos_libc_amd64.exe" > got.txt
+          cat got.txt
+          cmp got.txt out/hello.expected.txt
+
+      - name: run hello_macos_amd64.exe (raw Darwin syscalls, expected to fail)
+        continue-on-error: true
+        run: |
+          darling shell "/Volumes/SystemRoot$PWD/out/hello_macos_amd64.exe" > got_raw.txt
+          cat got_raw.txt
+          cmp got_raw.txt out/hello.expected.txt

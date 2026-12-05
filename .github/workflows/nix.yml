@@ -14,9 +14,8 @@ jobs:
     strategy:
       matrix:
         os:
-          #TODO: restore
-          #- ubuntu-latest
-          #- macos-latest
+          - ubuntu-latest
+          - macos-latest
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v3
@@ -38,6 +37,15 @@ jobs:
             mk nuke
             mk
             mk install
+          '
+      # Native macOS regression tests (no qemu): test_macos picks the
+      # arm64 or amd64 tests from the host arch (macos-latest is arm64).
+      - name: Test on macOS
+        if: runner.os == 'macOS'
+        run: |
+          nix-shell --run '
+            . ./env.sh
+            mk test_macos
           '
 
 #old:
