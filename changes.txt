@@ -1,6 +1,6 @@
 # -*- org -*-
 
-* 0.5 (Q4 2026) (in progress) (Docker Hub publishing workflow)
+* 0.5 (Q4 2026) (in progress) (Docker Hub publishing workflow, macOS testing on CI)
 
 ** build infra
 - new manual publish.yml GitHub workflow to build and push the
@@ -10,6 +10,14 @@
   :latest image (before the lex segfault fix) was breaking principia's CI
 - docker.yml: pin the build-golang and build-via-mkrc jobs to
   ubuntu-24.04 and add 30min job timeouts
+
+** test-infra
+- run macOS amd64 binaries from Linux CI under Darling (new darling.yml
+  workflow); works for binaries calling libSystem, not raw syscalls
+- restore nix.yml's ubuntu-latest/macos-latest matrix and run
+  mk test_macos natively on the macOS (arm64) runner; fixed along the
+  way: PATH order (bison's yacc shadowing goken's), nix gcc crashing
+  on macOS, and ki/qi qsort comparators rejected by Apple clang
 
 * 0.4 (Q3 2026) ([58][alc] synced/fixed with principia, 6l/7l macOS Mach-O, 6l/8l windows PE, start kenccs unification, import alpha/sparc/powerpc/m68k, wasm ea/ec/el, multiplatform libc, bootstrapped)
 

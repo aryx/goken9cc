@@ -108,8 +108,9 @@ RUN if [ "$(dpkg --print-architecture)" = amd64 ]; then \
       WINEDEBUG=-all wineboot --init && wineserver -w; \
     fi
 
-#TODO: use Darling to run Mach-O (macOS) binaries? but no Ubuntu package yet
-# https://github.com/darlinghq/darling
+# Darling (https://github.com/darlinghq/darling) runs the Mach-O (macOS)
+# amd64 binaries, but in .github/workflows/darling.yml directly on the
+# runner rather than here (it needs user namespaces/overlayfs mounts).
 # or use kakehashi at least from arm64? but seems abandonned project
 # https://github.com/wie-project/kakehashi 
 

@@ -111,6 +111,26 @@ runtime bug needed catching (not preemptively):
     instead of a raw Darwin syscall -- raw syscalls work on real
     macOS but darling can't translate them. See
     docs/claude_notes/notes_exec_macho.txt and notes_os_macos.txt.
+    Wired into CI as .github/workflows/darling.yml (Dec 2026): Darling
+    v0.1.20260608 ships prebuilt Ubuntu 24.04 debs (debs_<date>.zip),
+    installed directly on the x86_64 ubuntu-24.04 runner, not in the
+    Docker image (it mounts an overlayfs prefix in a user namespace;
+    needs kernel.apparmor_restrict_unprivileged_userns=0). Host paths
+    are reached as /Volumes/SystemRoot/<host path> under `darling
+    shell`, and stdout passes through cleanly once the prefix was
+    initialized by a prior `darling shell true` (same reason as
+    wineboot). Verified: hello_macos_libc_amd64.exe matches
+    hello.expected.txt; the raw-syscall hello_macos_amd64.exe fails
+    as expected (kept as an allowed-to-fail step).
+  - **macOS natively on CI:** .github/workflows/nix.yml's macos-latest
+    leg (Apple Silicon) builds goken via shell.nix and runs
+    `mk test_macos` -- real XNU, so the raw-syscall tests (mini, mini2,
+    hello_libc against goken's own darwin libc.a, compcert bench) run
+    too, which darling can't. Gotchas found bringing it up: nixos-24.05's
+    gcc 13.2 aborts on recent macOS (dyld "duplicate LC_RPATH"), so
+    shell.nix takes gcc only on Linux; and Apple clang turns
+    incompatible-function-pointer-types into an error (reproducible on
+    Linux with `./configure --clang`, a faster loop than CI).
   - **wasm:** Node's own WASI implementation, via scripts/wasm-runner
     (the wasm counterpart of scripts/qemu-runner) -- no CPU emulation
     needed since wasm's whole point is host-portable bytecode, but
