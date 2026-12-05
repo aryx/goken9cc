@@ -12,6 +12,8 @@ on:
 jobs:
   job:
     strategy:
+      # don't let a failure on one OS cancel the other
+      fail-fast: false
       matrix:
         os:
           - ubuntu-latest
@@ -32,7 +34,8 @@ jobs:
             ./configure
             ./scripts/build-mk.sh
             ./scripts/promote-mk.sh
-            export PATH=$PATH:`pwd`/bin
+            # prepend, like the Dockerfile: bin/yacc must win over bison
+            export PATH=`pwd`/bin:$PATH
             export MKSHELL=`pwd`/bin/rc
             mk nuke
             mk
@@ -52,5 +55,6 @@ jobs:
 #            cd GO/
 #            ./all.bash
 #            cd ..
-#            export PATH=$PATH:`pwd`/bin
+#            # prepend, like the Dockerfile: bin/yacc must win over bison
+            export PATH=`pwd`/bin:$PATH
 #            make hellogotest
